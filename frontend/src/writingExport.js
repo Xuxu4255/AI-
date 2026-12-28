@@ -1,4 +1,4 @@
-import { escapeHtml, highlightCode, parseBlocks } from './writingBlocks.js'
+import { escapeHtml, highlightCode, parseBlocks, structureHtml } from './writingBlocks.js'
 
 function fileStem(title) {
   const cleaned = title.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
@@ -8,6 +8,8 @@ function fileStem(title) {
 
 function htmlBlock(block) {
   if (block.type === 'text') return `<div class="content">${escapeHtml(block.text)}</div>`
+  if (block.type === 'table' || block.type === 'mindmap')
+    return `<div class="structure">${structureHtml(block)}</div>`
   return `<figure><figcaption>${escapeHtml(block.language || '纯文本')}</figcaption>
 <pre><code>${highlightCode(block)}</code></pre></figure>`
 }
@@ -25,6 +27,17 @@ function htmlDocument(title, content, categoryLine) {
       font: 17px/1.85 "Microsoft YaHei", sans-serif; overflow-wrap: anywhere; }
     h1 { font-size: 1.6em; line-height: 1.4; }
     .content { white-space: pre-wrap; }
+    .structure { overflow: auto; margin: 1em 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { min-width: 5em; padding: 6px 12px; border: 1px solid #dae2ed; white-space: pre-wrap; }
+    th, .map-label { background: #edf4fc; color: #245b9f; }
+    .brace-map, .brace-map ul { display: grid; padding: 0; gap: 10px; margin: 0; }
+    ul.brace-map { width: max-content; margin: auto; }
+    .brace-map li { display: flex; align-items: center; gap: 9px; }
+    .map-label { max-width: 15em; padding: 4px 12px; border-radius: 6px; white-space: pre-wrap; }
+    .brace-map > li > .map-label { font-weight: bold; background: #245b9f; color: white; }
+    .map-brace { position: relative; align-self: stretch; width: 24px; color: #447bc1; }
+    .map-brace svg { position: absolute; width: 100%; height: 100%; }
     figure { margin: 1em 0; border: 1px solid #dcdfe6; border-radius: 6px; overflow: hidden; }
     figcaption { padding: 4px 12px; background: #eef1f6; font-size: 14px; }
     pre { margin: 0; padding: 14px; background: #f8fafc; overflow-x: auto; tab-size: 4; }
@@ -48,13 +61,47 @@ function htmlDocument(title, content, categoryLine) {
 }
 
 async function wordDocument(title, content, categoryLine) {
-  const { Document, HeadingLevel, Packer, Paragraph, TextRun } = await import('docx')
+  const { Document, HeadingLevel, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType } = await import('docx')
   const inch = 1440 // Word 页面尺寸以缇为单位
   const children = []
   if (title) children.push(new Paragraph({ heading: HeadingLevel.TITLE, text: title }))
   if (categoryLine) children.push(new Paragraph({ text: categoryLine, keepNext: true }))
   const codeFont = { ascii: 'Consolas', hAnsi: 'Consolas', eastAsia: '宋体' }
+  function addBranch(node, depth = 0) {
+    children.push(new Paragraph({
+      indent: { left: depth * 300 },
+      keepNext: node.children.length > 0,
+      children: [new TextRun({
+        text: (depth ? '•  ' : '') + node.label,
+        bold: depth < 2,
+        color: depth < 2 ? '245B9F' : '303133',
+      })],
+    }))
+    for (const child of node.children) addBranch(child, depth + 1)
+  }
   for (const block of parseBlocks(content)) {
+    if (block.type === 'table') {
+      const width = Math.floor((6.5 * inch) / block.header.length)
+      children.push(new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        columnWidths: block.header.map(() => width),
+        rows: [block.header, ...block.rows].map((row, i) => new TableRow({
+          tableHeader: i === 0,
+          children: row.map((text, j) => new TableCell({
+            shading: i ? undefined : { fill: 'EDF4FC' },
+            children: [new Paragraph({
+              alignment: block.align[j],
+              children: [new TextRun({ text, bold: i === 0 })],
+            })],
+          })),
+        })),
+      }))
+      continue
+    }
+    if (block.type === 'mindmap') {
+      addBranch(block.root)
+      continue
+    }
     if (block.type === 'text') {
       for (const line of block.text.split('\n')) children.push(new Paragraph({ text: line }))
       continue

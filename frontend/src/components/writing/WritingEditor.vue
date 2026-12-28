@@ -26,7 +26,7 @@ import {
   syntaxHighlighting,
 } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
-import { insertFence } from '../../writingBlocks'
+import { insertFence, structureInsertion } from '../../writingBlocks'
 
 const props = defineProps({
   modelValue: String,
@@ -172,7 +172,7 @@ onMounted(() => {
         role: 'textbox',
         'aria-multiline': 'true',
       }),
-      placeholder('开始写作，或通过「插入代码块」添加代码…'),
+      placeholder('开始写作，或插入代码块、表格和思维导图…'),
       appearance.of(editorTheme(props.dark)),
       indentOnInput(),
       bracketMatching(),
@@ -237,7 +237,14 @@ function insertCode(language) {
   apply({ from: 0, to: view.state.doc.length, insert: content }, cursor)
   view.focus()
 }
-defineExpose({ insertCode, apply, replace, jump })
+function insertBlock(source) {
+  if (props.locked) return
+  const { doc, selection } = view.state
+  const { from, insert, index } = structureInsertion(doc.toString(), selection.main.to, source)
+  apply({ from, insert }, from + insert.length)
+  return index
+}
+defineExpose({ insertCode, insertBlock, apply, replace, jump, focus: () => view.focus() })
 onBeforeUnmount(() => {
   view?.destroy()
   view = null
@@ -249,9 +256,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .writing-editor {
   min-width: 0;
+  min-height: 0;
 }
 .writing-editor :deep(.cm-editor) {
-  height: max(420px, 55dvh);
+  height: 100%;
   border: 1px solid var(--el-border-color);
   border-radius: 8px;
   background-color: var(--writing-canvas, #fff);

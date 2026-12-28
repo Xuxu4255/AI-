@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import { ElButton, ElMessage } from 'element-plus'
 import { CopyDocument } from '@element-plus/icons-vue'
 import 'highlight.js/styles/github.css'
-import { highlightCode, parseBlocks } from '../writingBlocks'
+import { highlightCode, parseBlocks, structureHtml } from '../writingBlocks'
+import '../writingStructures.css'
 
 const props = defineProps({ content: { type: String, default: '' } })
 const blocks = computed(() => parseBlocks(props.content))
@@ -22,6 +23,8 @@ async function copyCode(text) {
   <div class="note-content">
     <template v-for="(block, index) in blocks" :key="index">
       <div v-if="block.type === 'text'" class="prose">{{ block.text }}</div>
+      <div v-else-if="block.type === 'table' || block.type === 'mindmap'"
+        class="writing-structure" tabindex="0" v-html="structureHtml(block)"></div>
       <div v-else class="code-block">
         <div class="code-header">
           <span>{{ block.language || '纯文本' }}</span>

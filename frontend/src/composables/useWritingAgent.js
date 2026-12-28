@@ -3,6 +3,10 @@ import { ElMessage } from 'element-plus'
 import { api, streamWriting } from '../api'
 import { checkSuggestion, reviewChanges } from '../writingReview'
 
+function warn(message) {
+  ElMessage.warning({ message, appendTo: document.fullscreenElement || document.body })
+}
+
 export function useWritingAgent(draft, editor, view, saving) {
   const selection = ref({ start: 0, end: 0 })
   const mode = ref('auto')
@@ -43,7 +47,7 @@ export function useWritingAgent(draft, editor, view, saving) {
       return
     }
     if (action === 'accept' && baseline.current !== draft.content) {
-      ElMessage.warning('原文已变化，请拒绝后重新生成。')
+      warn('原文已变化，请拒绝后重新生成。')
       return
     }
     const { changes, pending } = reviewChanges(
@@ -72,7 +76,7 @@ export function useWritingAgent(draft, editor, view, saving) {
   function undoRound() {
     if (busy.value || !lastRound.value) return
     if (draft.content !== lastRound.value.current) {
-      ElMessage.warning('正文有后续改动，请先用 Ctrl + Z 撤销这些改动。')
+      warn('正文有后续改动，请先用 Ctrl + Z 撤销这些改动。')
       return
     }
     editor.value.replace(lastRound.value.before)
@@ -99,7 +103,7 @@ export function useWritingAgent(draft, editor, view, saving) {
     const message = prompt.trim()
     if (!message || busy.value) return
     if (Array.from(draft.content).length > 50000) {
-      ElMessage.warning('写作助手单次支持最多 50000 字，请缩短文稿。')
+      warn('写作助手单次支持最多 50000 字，请缩短文稿。')
       return
     }
     if (retry) messages.value.splice(-2)
