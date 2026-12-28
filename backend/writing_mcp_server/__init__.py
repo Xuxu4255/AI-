@@ -1,0 +1,1 @@
+"""Internal, stateless document tools."""

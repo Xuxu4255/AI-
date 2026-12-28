@@ -14,10 +14,14 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 
 当前本地库已经初始化。要在另一台机器从空库初始化，先在 MySQL 创建独立数据库，用有建表权限的账号为当前终端设置 `DATABASE_URL`，从 `backend` 执行 `./.venv/Scripts/python.exe -m app.init_db`。清除该终端的环境变量后，服务会读取 `.env` 中的日常应用账号。日常账号只需目标库的查询和写入权限。
 
-从 `backend` 分别启动两个进程：
+从 `backend` 分别在三个终端启动知识库 MCP、写作 MCP 和 API。
 
 ```powershell
 .\.venv\Scripts\python.exe -m mcp_server.server
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m writing_mcp_server.server
 ```
 
 ```powershell
@@ -35,6 +39,8 @@ npm.cmd run dev
 
 ## 写作与代码块
 
+点击写作页右上角的「AI 助手」打开侧栏。选中文字并发送要求，可在正文中检查修改建议。使用方法、数据流向和升级步骤见 [v 1.0 更新说明](docs/更新说明-v1.0.md)。
+
 在「写作」中输入标题和正文，选择知识门类后即可保存到知识库。管理员可以在这里新建知识门类。文稿默认私有，选择「公开」后可发布到公共知识库。未提交的草稿按账号保存在当前浏览器中。
 
 选中代码后点击「插入代码块」并选择语言，或直接粘贴带有 Markdown 围栏的代码。切换到「分屏」可边写边看，切换到「预览」或在知识库中点击标题可阅读并复制代码。
@@ -51,8 +57,8 @@ HTML 导出包含语法高亮，DOCX 使用等宽字体和底纹，Markdown 和 
 - 切换聊天模型时设置 `LLM_PROFILE=openai-compatible`，并填写该服务的 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。目标接口需要支持工具调用、流式 Chat Completions 和 JSON 对象输出。
 - `EMBEDDING_PROVIDER=chroma` 使用 Chroma 内置模型，首次会下载模型权重。中文资料可配置 `local-http` 接入已有的 BGE Embedding 服务，或配置独立的 `openai-compatible` Embedding 接口。聊天模型与 Embedding 使用各自的地址和凭据。
 - 有权限的资料在首次语义查询时生成索引。修改正文后会按新版本入索引。资料撤回、下架或删除后，查询按 SQL 的当前权限范围过滤。向量文件默认保存在 `backend/.chroma`。
-- FastMCP 默认只监听回环地址，内部签名由 `MCP_SIGNING_SECRET` 或 `JWT_SECRET` 派生。FastAPI 与 FastMCP 需要共享数据库和同一套环境配置。
+- FastMCP 默认只监听回环地址，内部签名由 `MCP_SIGNING_SECRET` 或 `JWT_SECRET` 派生。三个 Python 进程读取同一份配置。写作 MCP 默认使用 `WRITING_MCP_PORT=8002`，不查询业务库或向量库。
 
 ## 验证
 
-从 `backend` 运行 `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`。测试使用独立的 FastMCP、SQLite 和 Chroma，聊天及 Embedding 使用本地模拟接口。从 `frontend` 运行 `node --test tests/*.test.js` 检查代码块和导出功能，运行 `npm.cmd run build` 检查生产构建。
+从 `backend` 运行 `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`。测试使用独立的 FastMCP、SQLite 和 Chroma，聊天及 Embedding 使用本地模拟接口。从 `frontend` 运行 `node --test tests/*.test.js` 检查代码块、导出和修改建议，运行 `npm.cmd run build` 检查生产构建。

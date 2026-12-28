@@ -40,6 +40,7 @@ class Settings(BaseSettings):
 
 #MCP_URL 后端调用MCP服务的完整地址，默认"http://127.0.0.1:8001/mcp"
     MCP_URL: str = "http://127.0.0.1:8001/mcp"
+    WRITING_MCP_PORT: int = Field(default=8002, ge=1, le=65535)
 
 #用于签发和校验内部工具调用凭证，填写时指导32个字符。留空时，项目会用JWT_SECRET 派生MCP的签名密钥
     MCP_SIGNING_SECRET: SecretStr | None = Field(default=None, min_length=32)

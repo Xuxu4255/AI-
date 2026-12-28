@@ -31,8 +31,16 @@ export async function api(path, options) {
   return (await request(path, options)).json()
 }
 
-export async function streamChat(body, signal, onEvent) {
-  const response = await request('/api/ai/chat/stream', { body, signal })
+export function streamChat(body, signal, onEvent) {
+  return streamEvents('/api/ai/chat/stream', body, signal, onEvent, ['done'])
+}
+
+export function streamWriting(body, signal, onEvent) {
+  return streamEvents('/api/writing/stream', body, signal, onEvent, ['task_done', 'task_stopped', 'task_error'])
+}
+
+async function streamEvents(path, body, signal, onEvent, terminal) {
+  const response = await request(path, { body, signal })
   if (!response.headers.get('content-type')?.includes('text/event-stream') || !response.body) {
     throw new Error('未收到有效的回答流')
   }
@@ -47,7 +55,7 @@ export async function streamChat(body, signal, onEvent) {
       if (lines.length) {
         const payload = JSON.parse(lines.join('\n'))
         onEvent(type, payload)
-        completed = completed || type === 'done'
+        completed = completed || terminal.includes(type)
       }
       type = 'message'
       lines = []

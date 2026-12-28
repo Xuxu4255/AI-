@@ -1,0 +1,1 @@
+"""Document-only writing assistant."""

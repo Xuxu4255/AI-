@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app import APP_NAME
-from app.api import ai, auth, categories, knowledge, search, spaces
+from app.api import ai, auth, categories, knowledge, search, spaces, writing
 
 #新建一个FASTAPI实例
 app = FastAPI(title=APP_NAME)
@@ -20,6 +20,7 @@ app.include_router(spaces.router)
 
 # 注册知识助手的会话、流式聊天、搜索和测验接口。路由组已自带 /api/ai 前缀。
 app.include_router(ai.router)
+app.include_router(writing.router)
 
 # 保留旧的向量索引重建地址 /api/knowledge/{knowledge_id}/reindex，路由组已设为在文档中隐藏。
 app.include_router(ai.compatibility_router)
