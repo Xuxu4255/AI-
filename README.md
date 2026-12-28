@@ -33,6 +33,19 @@ npm.cmd run dev
 
 打开 http://127.0.0.1:5173 ，注册账号后可以添加私有知识、检索资料、聊天和生成测验。API 文档位于 http://127.0.0.1:8000/docs 。
 
+## 写作与代码块
+
+在「写作」中输入标题和正文，选择知识门类后即可保存到知识库。管理员可以在这里新建知识门类。文稿默认私有，选择「公开」后可发布到公共知识库。未提交的草稿按账号保存在当前浏览器中。
+
+选中代码后点击「插入代码块」并选择语言，或直接粘贴带有 Markdown 围栏的代码。切换到「分屏」可边写边看，切换到「预览」或在知识库中点击标题可阅读并复制代码。
+
+```python
+def hello(name):
+    print("你好", name)
+```
+
+HTML 导出包含语法高亮，DOCX 使用等宽字体和底纹，Markdown 和 TXT 保留原始代码围栏。未知语言按纯文本显示。
+
 ## 模型和索引配置
 
 - 切换聊天模型时设置 `LLM_PROFILE=openai-compatible`，并填写该服务的 `LLM_BASE_URL`、`LLM_MODEL` 和 `LLM_API_KEY`。目标接口需要支持工具调用、流式 Chat Completions 和 JSON 对象输出。
@@ -42,4 +55,4 @@ npm.cmd run dev
 
 ## 验证
 
-从 `backend` 运行 `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`。测试使用独立的 FastMCP、SQLite 和 Chroma，聊天及 Embedding 使用本地模拟接口。从 `frontend` 运行 `npm.cmd run build` 检查生产构建。
+从 `backend` 运行 `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`。测试使用独立的 FastMCP、SQLite 和 Chroma，聊天及 Embedding 使用本地模拟接口。从 `frontend` 运行 `node --test tests/*.test.js` 检查代码块和导出功能，运行 `npm.cmd run build` 检查生产构建。
