@@ -7,6 +7,7 @@ import {
 } from 'element-plus'
 import { ArrowDown, ChatDotRound, EditPen, Notebook, Reading, Search, Setting, User } from '@element-plus/icons-vue'
 import { api } from '../api'
+import ThemePicker from '../components/ThemePicker.vue'
 import { clearSession, refreshModel, user } from '../session'
 
 const route = useRoute()
@@ -54,16 +55,19 @@ onUnmounted(() => window.removeEventListener('session-expired', returnToLogin))
   <ElContainer class="workspace-shell">
     <ElHeader class="workspace-header">
       <div class="workspace-brand"><span class="brand-icon"><ElIcon><Reading /></ElIcon></span>智能知识库问答管理系统</div>
-      <ElDropdown v-if="user" trigger="click" @command="logout">
-        <button class="account-button" type="button">
-          <span class="account-avatar" aria-hidden="true">{{ user.username.charAt(0).toUpperCase() }}</span>
-          <span>{{ user.username }}</span>
-          <ElIcon><ArrowDown /></ElIcon>
-        </button>
-        <template #dropdown>
-          <ElDropdownMenu><ElDropdownItem command="logout">退出登录</ElDropdownItem></ElDropdownMenu>
-        </template>
-      </ElDropdown>
+      <div class="header-actions">
+        <ThemePicker />
+        <ElDropdown v-if="user" trigger="click" @command="logout">
+          <button class="account-button" type="button" :aria-label="user.username + ' 的账号菜单'">
+            <span class="account-avatar" aria-hidden="true">{{ user.username.charAt(0).toUpperCase() }}</span>
+            <span>{{ user.username }}</span>
+            <ElIcon><ArrowDown /></ElIcon>
+          </button>
+          <template #dropdown>
+            <ElDropdownMenu><ElDropdownItem command="logout">退出登录</ElDropdownItem></ElDropdownMenu>
+          </template>
+        </ElDropdown>
+      </div>
     </ElHeader>
     <ElContainer class="workspace-body">
       <ElAside class="workspace-aside" width="220px">

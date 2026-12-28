@@ -17,6 +17,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
     "@element-plus/icons-vue": "^2.3.2",
+    "@lezer/highlight": "^1.2.5",
     "docx": "^9.21.0",
     "element-plus": "^2.14.8",
     "highlight.js": "^11.13.0",

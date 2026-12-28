@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ElAlert, ElButton, ElForm, ElFormItem, ElInput } from 'element-plus'
 import { Lock, Message, User } from '@element-plus/icons-vue'
 import { api, setToken } from '../api'
+import ThemePicker from '../components/ThemePicker.vue'
 
 const props = defineProps({ register: Boolean })
 const router = useRouter()
@@ -37,6 +38,7 @@ async function submit() {
 
 <template>
   <main class="login-container">
+    <ThemePicker />
     <section class="login-box">
       <div class="login-heading">
         <h1>智能知识库问答管理系统</h1>

@@ -1,0 +1,141 @@
+:root {
+  --app-accent: #235e9f;
+  --app-success: #397d24;
+  --app-login-panel: aliceblue;
+}
+
+/* The root class also covers Element Plus popovers and dialogs mounted under body. */
+html.dark {
+  --app-accent: #7ddbdc;
+  --app-success: #69dbb3;
+  --app-login-panel: var(--el-bg-color-overlay);
+  --writing-canvas: #0e1421;
+  --writing-gutter: #111a29;
+  --writing-line: #19273c;
+  --writing-selection: #344e77;
+  --writing-muted: #9baec9;
+  --writing-accent: var(--app-accent);
+  --writing-saved: var(--app-success);
+  --syntax-blue: #93bdff;
+  --syntax-cyan: #79ddea;
+  --syntax-purple: #d7a6ff;
+  --syntax-green: #a6dfaa;
+  --syntax-amber: #ffc27e;
+  --syntax-comment: #a1b1ca;
+  --syntax-red: #ff99aa;
+  --el-bg-color-page: #0a0f1a;
+  --el-bg-color: #131c2b;
+  --el-bg-color-overlay: #172133;
+  --el-fill-color-blank: #131c2b;
+  --el-fill-color: #27364b;
+  --el-fill-color-light: #202e44;
+  --el-fill-color-lighter: #1a273b;
+  --el-border-color: #364962;
+  --el-border-color-light: #304159;
+  --el-border-color-lighter: #2b394e;
+  --el-text-color-primary: #e0e8f8;
+  --el-text-color-regular: #c5d1e7;
+  --el-text-color-secondary: #a4b5cf;
+  --el-text-color-placeholder: var(--writing-muted);
+  --el-color-primary: #8cb9ff;
+  --el-color-primary-light-7: #355786;
+  --el-color-primary-light-8: #27466a;
+  --el-color-primary-light-9: #203655;
+  --el-color-primary-dark-2: #a7cdff;
+  --el-color-danger: #ff9ca5;
+}
+
+html.dark :is(.brand-icon, .account-avatar) {
+  color: var(--app-accent);
+  background: var(--el-color-primary-light-9);
+}
+html.dark .workspace-menu .el-menu-item.is-active {
+  color: var(--app-accent);
+  box-shadow: inset 3px 0 var(--writing-accent);
+}
+html.dark :is(.heading-icon, .assistant-panel h2 .el-icon) {
+  color: var(--app-accent);
+}
+html.dark :is(.el-card, .writing-layout .assistant-panel) {
+  --el-card-bg-color: var(--el-bg-color);
+  background: var(--el-bg-color);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #03081230;
+  --el-fill-color-blank: var(--el-bg-color);
+}
+html.dark :is(.el-input, .el-textarea) {
+  --el-input-bg-color: var(--writing-canvas);
+}
+html.dark .el-select__wrapper { background-color: var(--writing-canvas); }
+html.dark .el-table {
+  --el-table-header-bg-color: var(--el-fill-color-light);
+  --el-table-row-hover-bg-color: var(--el-color-primary-light-9);
+}
+html.dark .message.user { background: var(--el-color-primary-light-9); }
+html.dark .login-box { border: 1px solid var(--el-border-color); }
+html.dark .writing-title .el-input__wrapper {
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--el-border-color);
+}
+html.dark .writing-title .el-input__wrapper.is-focus { border-color: var(--app-accent); }
+html.dark .writing-title input { color: var(--el-text-color-primary); font-size: 21px; }
+html.dark .el-button--primary:not(.is-plain, .is-link, .is-text) {
+  --el-button-bg-color: #3567ce;
+  --el-button-border-color: #3567ce;
+  --el-button-hover-bg-color: #3c6ed2;
+  --el-button-hover-border-color: #3c6ed2;
+  --el-button-active-bg-color: #2756ba;
+}
+html.dark .el-radio-button { --el-radio-button-checked-text-color: #0e1930; }
+html.dark .el-radio-button__inner { font-weight: 500; }
+html.dark :focus-visible { outline-color: var(--app-accent); }
+html.dark .writing-page :is(.muted, .starter, details) { color: var(--writing-muted); }
+html.dark .assistant-panel .question { background: var(--el-color-primary-light-9); }
+html.dark .assistant-panel details { background: var(--writing-canvas); }
+html.dark .assistant-panel .tool { border-color: var(--el-border-color); }
+html.dark .writing-page .resize-handle {
+  background-image: linear-gradient(var(--el-border-color), var(--el-border-color));
+}
+html.dark .writing-page .resize-handle:hover {
+  background-image: linear-gradient(var(--writing-accent), var(--writing-accent));
+}
+
+/* Review marks have priority over the language colors within a removal. */
+html.dark .writing-editor .cm-editor .removed-text {
+  color: #ffb1be;
+  background: #542438;
+}
+html.dark .removed-text * { color: inherit; }
+html.dark .writing-editor .cm-editor .inline-change {
+  background: #122f2a;
+  border-color: #377d6c;
+}
+html.dark .writing-editor .cm-editor .inline-change.current { border-color: var(--writing-saved); }
+html.dark .writing-editor .inline-change .change-label { color: #a9d0c2; }
+html.dark .writing-editor .inline-change .addition { color: #a3f3d1; }
+html.dark .writing-editor .cm-editor .inline-change button {
+  color: #d4f6ed;
+  background: #1d413a;
+  border-color: #42685f;
+}
+html.dark .writing-editor .cm-editor .inline-change button:last-child {
+  color: #072b22;
+  background: var(--writing-saved);
+}
+html.dark .inline-change button:hover { filter: brightness(1.15); }
+
+/* Preview and assistant messages use the same palette as the editor. */
+html.dark .note-content .code-block pre { background: #0b111d; }
+html.dark .note-content .code-header { background: var(--writing-line); }
+html.dark .note-content code :is(.hljs-keyword, .hljs-doctag, .hljs-operator, .hljs-template-tag, .hljs-template-variable, .hljs-variable.language_) { color: var(--syntax-purple); }
+html.dark .note-content code :is(.hljs-title, .hljs-name, .hljs-attr, .hljs-section, .hljs-selector-tag, .hljs-selector-class, .hljs-selector-id) { color: var(--syntax-blue); }
+html.dark .note-content code :is(.hljs-built_in, .hljs-type, .hljs-attribute, .hljs-variable, .hljs-meta, .hljs-selector-attr, .hljs-selector-pseudo) { color: var(--syntax-cyan); }
+html.dark .note-content code :is(.hljs-string, .hljs-regexp, .hljs-symbol) { color: var(--syntax-green); }
+html.dark .note-content code :is(.hljs-number, .hljs-literal, .hljs-bullet) { color: var(--syntax-amber); }
+html.dark .note-content code :is(.hljs-comment, .hljs-code, .hljs-formula, .hljs-quote) { color: var(--syntax-comment); }
+html.dark .note-content code :is(.hljs-emphasis, .hljs-strong, .hljs-subst) { color: var(--el-text-color-primary); }
+html.dark .note-content code .hljs-addition { color: var(--syntax-green); background: #122f2a; }
+html.dark .note-content code .hljs-deletion { color: var(--syntax-red); background: #542438; }

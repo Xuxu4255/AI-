@@ -5,6 +5,8 @@ import {
   Decoration,
   EditorView,
   WidgetType,
+  highlightActiveLine,
+  highlightActiveLineGutter,
   keymap,
   lineNumbers,
   placeholder,
@@ -19,21 +21,54 @@ import {
 import {
   bracketMatching,
   defaultHighlightStyle,
+  HighlightStyle,
   indentOnInput,
   syntaxHighlighting,
 } from '@codemirror/language'
+import { tags } from '@lezer/highlight'
 import { insertFence } from '../../writingBlocks'
 
 const props = defineProps({
   modelValue: String,
+  dark: Boolean,
   locked: Boolean,
   generating: Boolean,
   suggestions: Array,
   active: Number,
 })
-const emit = defineEmits(['update:modelValue', 'selection', 'review'])
+const emit = defineEmits(['update:modelValue', 'selection', 'position', 'review'])
 const host = ref(null)
 const lock = new Compartment()
+const appearance = new Compartment()
+const nightHighlight = HighlightStyle.define([
+  { tag: tags.heading, color: 'var(--syntax-blue)', fontWeight: 'bold' },
+  { tag: [tags.quote, tags.comment], color: 'var(--syntax-comment)', fontStyle: 'italic' },
+  { tag: [tags.link, tags.url], color: 'var(--syntax-cyan)', textDecoration: 'underline' },
+  { tag: tags.strong, fontWeight: 'bold' },
+  { tag: tags.emphasis, fontStyle: 'italic' },
+  { tag: tags.strikethrough, textDecoration: 'line-through' },
+  { tag: [tags.keyword, tags.operator, tags.meta, tags.modifier], color: 'var(--syntax-purple)' },
+  {
+    tag: [tags.function(tags.variableName), tags.propertyName, tags.tagName],
+    color: 'var(--syntax-blue)',
+  },
+  {
+    tag: [tags.typeName, tags.className, tags.attributeName, tags.monospace],
+    color: 'var(--syntax-cyan)',
+  },
+  {
+    tag: [tags.number, tags.bool, tags.null, tags.atom, tags.escape],
+    color: 'var(--syntax-amber)',
+  },
+  { tag: [tags.string, tags.regexp, tags.inserted], color: 'var(--syntax-green)' },
+  { tag: [tags.invalid, tags.deleted], color: 'var(--syntax-red)' },
+])
+function editorTheme(dark) {
+  return [
+    EditorView.darkTheme.of(dark),
+    syntaxHighlighting(dark ? nightHighlight : defaultHighlightStyle),
+  ]
+}
 const setDiff = StateEffect.define()
 let view
 
@@ -126,6 +161,8 @@ onMounted(() => {
     doc: props.modelValue,
     extensions: [
       lineNumbers(),
+      highlightActiveLine(),
+      highlightActiveLineGutter(),
       EditorView.lineWrapping,
       history(),
       differences,
@@ -136,14 +173,19 @@ onMounted(() => {
         'aria-multiline': 'true',
       }),
       placeholder('开始写作，或通过「插入代码块」添加代码…'),
-      syntaxHighlighting(defaultHighlightStyle),
+      appearance.of(editorTheme(props.dark)),
       indentOnInput(),
       bracketMatching(),
       keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
       EditorView.updateListener.of((update) => {
         if (update.docChanged) emit('update:modelValue', update.state.doc.toString())
         if (update.docChanged || update.selectionSet) {
-          const { from, to } = update.state.selection.main
+          const { from, to, head } = update.state.selection.main
+          const line = update.state.doc.lineAt(head)
+          emit('position', {
+            line: line.number,
+            column: Array.from(line.text.slice(0, head - line.from)).length + 1,
+          })
           emit('selection', { start: from, end: to })
         }
       }),
@@ -158,6 +200,10 @@ onMounted(() => {
     .catch(() => console.warn('Markdown 高亮加载失败，可继续编辑。'))
 })
 
+watch(
+  () => props.dark,
+  (dark) => view.dispatch({ effects: appearance.reconfigure(editorTheme(dark)) }),
+)
 watch(
   () => props.locked,
   (locked) => view.dispatch({ effects: lock.reconfigure(access(locked)) }),
@@ -207,28 +253,51 @@ onBeforeUnmount(() => {
 .writing-editor :deep(.cm-editor) {
   height: max(420px, 55dvh);
   border: 1px solid var(--el-border-color);
-  border-radius: 5px;
+  border-radius: 8px;
+  background-color: var(--writing-canvas, #fff);
+  color: var(--el-text-color-primary);
   overflow: hidden;
-  font-size: 15px;
+  font-size: 16px;
 }
 .writing-editor :deep(.cm-focused) {
   outline: none;
-  border-color: var(--el-color-primary);
+  border-color: var(--writing-accent, var(--el-color-primary));
 }
 .writing-editor :deep(.cm-scroller) {
-  font-family: Consolas, 'Microsoft YaHei', monospace;
+  font-family: 'Cascadia Code', Consolas, 'Microsoft YaHei', monospace;
   line-height: 1.85;
 }
 .writing-editor :deep(.cm-content) {
   padding-block: 12px;
+  caret-color: var(--writing-accent, #235da7);
+}
+.writing-editor :deep(.cm-placeholder) {
+  color: var(--writing-muted, #63738b);
+}
+.writing-editor :deep(.cm-content ::selection) {
+  color: var(--el-text-color-primary);
+  background: var(--writing-selection, #c9e1ff);
+}
+.writing-editor :deep(.cm-activeLine) {
+  background: var(--writing-line, #f4f8ff);
 }
 .writing-editor :deep(.cm-line) {
   padding-inline: 14px;
 }
 .writing-editor :deep(.cm-gutters) {
-  background: #f7f9fc;
-  border-color: #e4e7ed;
-  color: #8893a4;
+  background: var(--writing-gutter, #f7f9fc);
+  border-color: var(--el-border-color-lighter);
+  color: var(--writing-muted, #617086);
+  font-size: 14px;
+}
+.writing-editor :deep(.cm-lineNumbers .cm-gutterElement) {
+  padding-inline: 12px;
+  line-height: 29.6px;
+}
+.writing-editor :deep(.cm-activeLineGutter) {
+  background: var(--writing-line, #e1edff);
+  color: var(--writing-accent, #205599);
+  font-weight: bold;
 }
 .writing-editor :deep(.removed-text) {
   color: #9b252c;

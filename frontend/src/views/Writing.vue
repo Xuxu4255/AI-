@@ -17,7 +17,15 @@ import {
   ElRadioGroup,
   ElSelect,
 } from 'element-plus'
-import { ArrowDown, Download, EditPen, FolderAdd, MagicStick, Plus } from '@element-plus/icons-vue'
+import {
+  ArrowDown,
+  Download,
+  EditPen,
+  FolderAdd,
+  MagicStick,
+  Plus,
+} from '@element-plus/icons-vue'
+import { theme } from '../theme'
 import { api } from '../api'
 import NewKnowledgeCategory from '../components/NewKnowledgeCategory.vue'
 import WritingContent from '../components/WritingContent.vue'
@@ -30,6 +38,7 @@ import { createExport } from '../writingExport'
 const router = useRouter()
 const editor = ref(null)
 const view = ref('edit')
+const position = ref({ line: 1, column: 1 })
 const languages = [
   ['text', '纯文本'],
   ['python', 'Python'],
@@ -405,11 +414,13 @@ async function exportDraft(format) {
             v-show="view !== 'preview'"
             ref="editor"
             v-model="draft.content"
+            :dark="theme === 'dark'"
             :locked="agent.locked"
             :suggestions="agent.items"
             :active="agent.active"
             :generating="agent.running"
             @selection="agent.selection = $event"
+            @position="position = $event"
             @review="agent.review"
           />
           <div v-if="view !== 'edit'" class="writing-preview" role="region" aria-label="正文预览">
@@ -417,8 +428,12 @@ async function exportDraft(format) {
             <span v-else class="muted">输入正文后，这里会显示预览。</span>
           </div>
         </div>
-        <div class="row muted">
-          <span>{{ count }} 字</span>
+        <div class="row editor-status">
+          <div class="toolbar">
+            <span class="format-label">Markdown</span>
+            <span v-if="view !== 'preview'">行 {{ position.line }}，列 {{ position.column }}</span>
+            <span>{{ count }} 字</span>
+          </div>
           <ElButton
             v-if="agent.running && !assistantOpen"
             size="small"
@@ -427,7 +442,7 @@ async function exportDraft(format) {
             @click="agent.stop"
             >停止生成</ElButton
           >
-          <span v-if="!storageError">草稿自动保存在此浏览器</span>
+          <span v-if="!storageError" class="draft-status">草稿自动保存在此浏览器</span>
         </div>
       </ElCard>
       <div
@@ -462,6 +477,27 @@ async function exportDraft(format) {
 .writing-page {
   max-width: none;
   grid-template-columns: minmax(0, 1fr);
+}
+.editor-status {
+  flex-wrap: wrap;
+  color: var(--writing-muted, #586678);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.format-label {
+  font-family: Consolas, monospace;
+  font-weight: 600;
+  color: var(--writing-accent, #245b9f);
+}
+.draft-status::before {
+  content: '';
+  display: inline-block;
+  vertical-align: 2px;
+  margin-right: 7px;
+  width: 7px;
+  height: 7px;
+  background: var(--writing-saved, #19815c);
+  border-radius: 50%;
 }
 .writing-layout {
   display: grid;
@@ -515,6 +551,7 @@ async function exportDraft(format) {
   gap: 14px;
 }
 .writing-preview {
+  background: var(--writing-canvas, white);
   min-width: 0;
   min-height: 50dvh;
   padding: 14px 16px;
